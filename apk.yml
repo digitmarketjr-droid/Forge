@@ -1,0 +1,28 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Install cargo-apk
+        run: cargo install cargo-apk --locked
+
+      # Android SDK and NDK come preinstalled on the Ubuntu runner
+      - name: Build APK
+        run: unzip -o forge.zip && cd forge && cargo apk build --lib
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forge-apk
+          path: forge/target/debug/apk/forge.apk
+          if-no-files-found: error
